@@ -118,7 +118,7 @@ extension Island {
     static let canvas = CGSize(width: 680, height: 380)
     /// The gap between the menu bar and the card in menu bar style.
     var topInset: CGFloat { settings.menuBar ? 6 : 0 }
-    var compactHeight: CGFloat { CGFloat(Layout.shape("idle", barHeight: settings.menuBar ? 0 : barHeight).h) }
+    var compactHeight: CGFloat { CGFloat(IslandCore.Layout.shape("idle", barHeight: settings.menuBar ? 0 : barHeight).h) }
     var showsOrb: Bool { settings.bool("jarvis") && settings.bool("jarvisOrb") && !settings.menuBar && !open }
     var showsBubble: Bool { !secondary.isEmpty && !settings.menuBar }
     var orbSize: CGFloat { max(18, compactHeight - 4) }

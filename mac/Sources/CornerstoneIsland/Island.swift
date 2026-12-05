@@ -158,25 +158,25 @@ final class Island: ObservableObject {
             "mic": !jarvis.micOpen && ((settings.bool("mic") && privacy.micInUse) || (settings.bool("camera") && privacy.cameraInUse)),
         ]
     }
-    var live: [String] { Layout.rankLive(liveFlags) }
+    var live: [String] { IslandCore.Layout.rankLive(liveFlags) }
     /// What rides in the bubble beside the pill.
     var secondary: String { !open && hud.current == nil && live.count > 1 ? live[1] : "" }
 
     var view: String {
-        var s = Layout.Scene()
+        var s = IslandCore.Layout.Scene()
         s.open = open; s.panel = panel; s.focus = focus; s.live = live
         s.hasMedia = liveFlags["media"] == true || (media.hasTrack && settings.mediaSource != "off")
         s.hud = hud.current?.layout
         s.idleHidden = settings.idleHidden && !settings.menuBar
         s.hovered = hovered
-        return Layout.chooseView(s)
+        return IslandCore.Layout.chooseView(s)
     }
 
     /// The menu bar's height on the island's screen, so the closed island fills it like a notch.
     var barHeight: Double = 0
 
-    var shape: Layout.Shape {
-        Layout.shape(view, outputs: sound.outputs.count, barHeight: settings.menuBar ? 0 : barHeight)
+    var shape: IslandCore.Layout.Shape {
+        IslandCore.Layout.shape(view, outputs: sound.outputs.count, barHeight: settings.menuBar ? 0 : barHeight)
     }
 
     // MARK: Opening and closing
