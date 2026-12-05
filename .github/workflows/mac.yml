@@ -1,0 +1,17 @@
+name: mac
+on:
+  push:
+    branches: ['devin/*-mac-island']
+    paths: ['mac/**', '.github/workflows/mac.yml']
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: macos-15
+    defaults:
+      run:
+        shell: bash
+        working-directory: mac
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tests
+        run: swift test 2>&1 | tail -60
