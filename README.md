@@ -84,3 +84,18 @@ QT_QPA_PLATFORM=offscreen /usr/lib/qt6/bin/qmltestrunner -input tests
 
 The idea of an Omarchy dynamic island comes from omarchy-dynamic-island by
 Arjun010011 (MIT, see LICENSE). This version is Cornerstone's own code.
+
+## macOS
+
+`mac/` holds a native macOS version (Swift, macOS 14 or later): the island at the top centre of the
+screen or a menu bar pill, music from Music and Spotify, timers, calendar, battery, sound output,
+microphone and camera in use, toasts and live activities, and Jarvis with a configurable agent
+(Antigravity by default). It needs no Accessibility permission and installs nothing in the background.
+
+```
+cd mac && swift test && ./build.sh     # dist/Cornerstone Island.app and a .dmg
+cornerstone-island toast "Build finished" "0 errors" checkmark.circle.fill green
+```
+
+Not on macOS: the notification inbox and the brightness popup, because macOS offers no supported way
+to read either. Music info covers Music and Spotify only.
