@@ -106,7 +106,7 @@ struct Chip: View {
         Button(action: action) {
             HStack(spacing: 5) {
                 Image(systemName: icon).font(.system(size: 10, weight: .semibold))
-                if !text.isEmpty { Text(text).font(.system(size: 11, weight: .medium)) }
+                if !text.isEmpty { Text(text).font(.system(size: 11, weight: .medium)).lineLimit(1).fixedSize() }
             }
             .foregroundStyle(tint).padding(.horizontal, 10).frame(height: 26).background(fill, in: Capsule()).contentShape(Capsule())
         }
@@ -520,7 +520,7 @@ struct HomeOpen: View {
             Spacer(minLength: 0)
             HStack(spacing: 7) {
                 ForEach([5, 15, 25], id: \.self) { m in
-                    Chip(icon: "timer", text: "\(m) min", tint: .orange, fill: look.faint) {
+                    Chip(icon: "timer", text: "\(m)m", tint: .orange, fill: look.faint) {
                         island.clocks.startTimer(seconds: Double(m * 60), label: "", now: Date().timeIntervalSince1970); island.collapse()
                     }
                 }

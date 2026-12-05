@@ -39,9 +39,18 @@ shot settings-scripting --settings scripting
 rm -rf "$CORNERSTONE_ISLAND_HOME"; mkdir -p "$CORNERSTONE_ISLAND_HOME"
 "$BIN" >dist/shots/cli.log 2>&1 & pid=$!
 sleep 4
-for c in 'toast "Build finished" "0 errors" checkmark.circle.fill green' 'activity build {"title":"Building","progress":0.4}' 'timer 25m Focus' 'timer nonsense' 'stopwatch start' 'set style sideways' 'get style' 'bogus' 'state' 'endActivity build Done' 'jarvis ask hello' 'state'; do
-  eval "set -- $c"; echo "\$ cornerstone-island $c"; "$CLI" "$@"; echo "  exit $?"
-done
+run() { echo "\$ cornerstone-island $*"; "$CLI" "$@"; echo "  exit $?"; }
+run toast "Build finished" "0 errors" checkmark.circle.fill green
+run activity build '{"title":"Building","progress":0.4}'
+run timer 25m Focus
+run timer nonsense
+run stopwatch start
+run set style sideways
+run get style
+run bogus
+run state
+run endActivity build Done
+run jarvis ask hello
 sleep 3; "$CLI" state; screencapture -x dist/shots/cli.png
 "$CLI" quit; sleep 1; kill -0 $pid 2>/dev/null && echo "quit: STILL RUNNING" || echo "quit: exited"
 "$CLI" state; echo "  exit $? (expected 1, not running)"
