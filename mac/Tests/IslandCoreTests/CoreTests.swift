@@ -180,3 +180,25 @@ final class AgentTests: XCTestCase {
         XCTAssertNil(JarvisText.afterWake("what a day"))
     }
 }
+
+final class ClockTests: XCTestCase {
+    func testTimerPauseResumeFinish() {
+        var c = Clocks()
+        c.startTimer(seconds: 0, label: "", now: 0); XCTAssertFalse(c.timerActive)
+        c.startTimer(seconds: 100, label: "Focus", now: 1000)
+        XCTAssertEqual(c.timerLeft(now: 1025), 75); XCTAssertEqual(c.timerProgress(now: 1025), 0.25)
+        c.toggleTimer(now: 1025); XCTAssertTrue(c.timerPaused)
+        XCTAssertEqual(c.timerLeft(now: 5000), 75); XCTAssertFalse(c.timerFinished(now: 5000))
+        c.toggleTimer(now: 5000); XCTAssertEqual(c.timerLeft(now: 5010), 65)
+        XCTAssertFalse(c.timerFinished(now: 5074)); XCTAssertTrue(c.timerFinished(now: 5075))
+        XCTAssertFalse(c.timerActive); XCTAssertFalse(c.timerFinished(now: 5076))
+    }
+
+    func testStopwatch() {
+        var c = Clocks()
+        c.toggleStopwatch(now: 10); XCTAssertEqual(c.stopwatchElapsed(now: 14.5), 4.5)
+        c.toggleStopwatch(now: 15); XCTAssertEqual(c.stopwatchElapsed(now: 99), 5); XCTAssertTrue(c.stopwatchActive)
+        c.toggleStopwatch(now: 100); XCTAssertEqual(c.stopwatchElapsed(now: 102), 7)
+        c.resetStopwatch(); XCTAssertFalse(c.stopwatchActive); XCTAssertEqual(c.stopwatchElapsed(now: 200), 0)
+    }
+}
