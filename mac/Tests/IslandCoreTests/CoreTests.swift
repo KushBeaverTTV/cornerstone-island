@@ -202,3 +202,17 @@ final class ClockTests: XCTestCase {
         c.resetStopwatch(); XCTAssertFalse(c.stopwatchActive); XCTAssertEqual(c.stopwatchElapsed(now: 200), 0)
     }
 }
+
+final class SocketTests: XCTestCase {
+    func testRoundTrip() {
+        let path = NSTemporaryDirectory() + "isl-\(UUID().uuidString.prefix(8)).sock"
+        XCTAssertNil(LocalSocket.send(["state"], to: path))
+        let server = LocalSocket.Server(path: path)
+        XCTAssertTrue(server.start { args in args.reversed().joined(separator: " ") })
+        XCTAssertEqual(LocalSocket.send(["toast", "Build finished", "0 errors"], to: path), "0 errors Build finished toast")
+        XCTAssertEqual(LocalSocket.send([], to: path), "")
+        server.stop()
+        XCTAssertNil(LocalSocket.send(["state"], to: path))
+        XCTAssertFalse(LocalSocket.Server(path: "/" + String(repeating: "x", count: 200)).start { _ in "" })
+    }
+}
