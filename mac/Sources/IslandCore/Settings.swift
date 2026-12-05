@@ -17,14 +17,14 @@ public struct Settings: Equatable {
         "expandOnHover": false,
         "twelveHour": true,
         "mediaLingerSeconds": 30,
-        "mediaSource": "apps",        // "apps" (Music and Spotify), "all" (every app, unofficial) or "off"
+        "mediaSource": "apps",        // "apps" (Music and Spotify) or "off"
         "calendar": true,
         "calendarLeadMinutes": 15,
         "timerSound": true,
         "volume": true,
         "charging": true,
         "trackChange": true,
-        "bluetooth": true,
+        "bluetooth": false,            // asks for Bluetooth permission when switched on
         "mic": true,
         "camera": true,
         "jarvis": true,
@@ -34,7 +34,7 @@ public struct Settings: Equatable {
         "jarvisVoice": "",            // a system voice identifier; empty picks a British English voice
         "jarvisWake": false,          // "Hey Jarvis" keeps the microphone open, so it is off until switched on
         "jarvisActs": false,          // let the agent run commands and edit files without asking
-        "jarvisHotkey": "rightOption",
+        "jarvisHotkey": "ctrl-opt-j",  // "ctrl-opt-j", "ctrl-opt-space" or "off"
         "jarvisFolder": "",           // the folder the agent works in; empty is the home folder
         "launchAtLogin": false,
     ]
@@ -60,8 +60,9 @@ public struct Settings: Equatable {
     public var idleFace: String { choice("idleFace", ["ticker", "clock", "none"]) }
     public var scale: Double { number("scale", min: 0.6, max: 2) }
     public var followPointer: Bool { choice("screen", ["main", "pointer"]) == "pointer" }
-    public var mediaSource: String { choice("mediaSource", ["apps", "all", "off"]) }
+    public var mediaSource: String { choice("mediaSource", ["apps", "off"]) }
     public var mediaLinger: Double { number("mediaLingerSeconds", min: 0, max: 3600) }
+    public var hotkey: String { choice("jarvisHotkey", ["ctrl-opt-j", "ctrl-opt-space", "off"]) }
     public var calendarLead: Double { number("calendarLeadMinutes", min: 1, max: 1440) }
 
     /// The parsed file, or nil when the text is not a JSON object (for instance caught half-written),
@@ -82,6 +83,8 @@ public struct Settings: Equatable {
 /// Where the island keeps its files.
 public enum Paths {
     public static var support: URL {
+        // Screenshots and tests run against a folder of their own.
+        if let home = ProcessInfo.processInfo.environment["CORNERSTONE_ISLAND_HOME"], !home.isEmpty { return URL(fileURLWithPath: home, isDirectory: true) }
         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
             ?? URL(fileURLWithPath: NSHomeDirectory()).appendingPathComponent("Library/Application Support")
         return base.appendingPathComponent("Cornerstone Island", isDirectory: true)
