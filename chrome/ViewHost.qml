@@ -58,16 +58,18 @@ Item {
   Component { id: outputsView; Outputs { island: host.island } }
 
   Repeater {
-    model: Layout.VIEWS.filter(function(name) { return host.catalog[name] })
+    model: Layout.VIEWS.filter(function(name) { return name !== "idle-hover" && host.catalog[name] })
 
     Item {
       id: slot
       required property string modelData
       readonly property string name: modelData
-      readonly property bool resting: name === "idle" || name === "idle-hover"
+      readonly property bool resting: name === "idle"
       // The resting face follows the island's own size: the shape resizes
-      // to fit it, so it never waits for the shape.
-      readonly property bool on: host.stage.view === name && (resting || host.settled)
+      // to fit it, so it never waits for the shape. Both "idle" and
+      // "idle-hover" share this single slot so hovering never cross-fades
+      // the resting text against itself.
+      readonly property bool on: resting ? host.stage.resting : (host.stage.view === name && host.settled)
       readonly property var size: host.stage.shapeOf(name)
 
       width: resting ? host.width : host.look.s(size.w)
