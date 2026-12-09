@@ -1,6 +1,5 @@
 import QtQuick
 import QtQuick.Effects
-import QtQuick.Shapes
 import Quickshell
 import Quickshell.Wayland
 import Quickshell.Hyprland
@@ -207,64 +206,6 @@ PanelWindow {
     // The fillets that blend a notch into the screen's edge.
     readonly property real ear: win.look.s(9)
 
-    // Notch style: the body and its two concave ears are one outline, so
-    // there is no seam where pieces would meet, and every point is on the
-    // device pixel grid so edges stay crisp at 1.25x and 1.5x.
-    Shape {
-      id: notchShape
-      visible: win.settings.notch && body.width > stage_.ear * 2
-      anchors.fill: parent
-      preferredRendererType: Shape.CurveRenderer
-
-      readonly property real e: stage_.ear
-      readonly property real x0: body.x
-      readonly property real x1: body.x + body.width
-      readonly property real h: body.height
-      readonly property real r: Math.max(0, Math.min(body.radius, h - e, body.width / 2))
-
-      NotchOutline {
-        left: notchShape.x0; right: notchShape.x1; depth: notchShape.h; corner: notchShape.r; ear: notchShape.e
-        strokeColor: "transparent"
-        fillGradient: LinearGradient {
-          x1: 0; y1: 0; x2: 0; y2: notchShape.h
-          GradientStop { position: 0; color: win.look.bodyTop }
-          GradientStop { position: 1; color: win.look.bodyBottom }
-        }
-        PathLine { x: notchShape.x0 - notchShape.e; y: 0 }
-      }
-
-      // The rim: the sides and lip catch a hairline of light; the top is
-      // the screen's edge, so it stays open.
-      NotchOutline {
-        left: notchShape.x0; right: notchShape.x1; depth: notchShape.h; corner: notchShape.r; ear: notchShape.e
-        fillColor: "transparent"
-        strokeColor: win.look.rim
-        strokeWidth: 1
-      }
-    }
-
-    // Floating style: the same body as a capsule, rim all the way round.
-    Shape {
-      visible: !win.settings.notch && body.width > 4
-      anchors.fill: parent
-      preferredRendererType: Shape.CurveRenderer
-
-      ShapePath {
-        strokeColor: win.look.rim
-        strokeWidth: 1
-        fillGradient: LinearGradient {
-          x1: 0; y1: body.y; x2: 0; y2: body.y + body.height
-          GradientStop { position: 0; color: win.look.bodyTop }
-          GradientStop { position: 1; color: win.look.bodyBottom }
-        }
-        PathRectangle {
-          x: body.x + 0.5; y: body.y + 0.5
-          width: Math.max(0, body.width - 1); height: Math.max(0, body.height - 1)
-          radius: Math.max(0, body.radius - 0.5)
-        }
-      }
-    }
-
     // A soft light behind the island in the music's colour while it plays
     // ("glow": true). Only this goes through a blur; the body never does.
     Rectangle {
@@ -292,6 +233,129 @@ PanelWindow {
 
       layer.enabled: visible
       layer.effect: MultiEffect { blurEnabled: true; blur: 1.0; blurMax: 40; autoPaddingEnabled: true }
+    }
+
+    // The opaque island body: rendered as a native Qt SceneGraph Rectangle
+    // instead of Shape.CurveRenderer so dynamic hover/expand animations never
+    // re-tessellate Bezier shaders or leak transparent strips through the body
+    // on Mesa AGX / fractional scales.
+    Rectangle {
+      id: bodyBg
+      visible: body.width > 4
+      x: body.x
+      y: win.settings.notch ? -1 : body.y
+      width: body.width
+      height: win.settings.notch ? (body.y + body.height + 1) : body.height
+      topLeftRadius: win.settings.notch ? 0 : body.radius
+      topRightRadius: win.settings.notch ? 0 : body.radius
+      bottomLeftRadius: body.radius
+      bottomRightRadius: body.radius
+      border.width: 1
+      border.color: win.look.rim
+      gradient: Gradient {
+        GradientStop { position: 0; color: win.look.bodyTop }
+        GradientStop { position: 1; color: win.look.bodyBottom }
+      }
+      opacity: body.opacity
+      scale: body.scale
+      transformOrigin: Item.Top
+    }
+
+    // Static concave ear fillets for notch style: painted once on theme/scale
+    // change and translated with the body, so they never re-tessellate on hover.
+    Canvas {
+      id: leftEar
+      visible: win.settings.notch && body.width > stage_.ear * 2
+      x: body.x - stage_.ear
+      y: 0
+      width: stage_.ear + 2
+      height: stage_.ear + 1
+      opacity: body.opacity
+      renderTarget: Canvas.Image
+
+      readonly property real earR: stage_.ear
+      readonly property color topColor: win.look.bodyTop
+      readonly property color bottomColor: win.look.bodyAt(Math.min(0.28, stage_.ear / Math.max(1, win.look.s(win.stage.target.h))))
+      readonly property color rimColor: win.look.rim
+      readonly property real dpr: win.look.devicePixelRatio
+
+      onEarRChanged: requestPaint()
+      onTopColorChanged: requestPaint()
+      onBottomColorChanged: requestPaint()
+      onRimColorChanged: requestPaint()
+      onDprChanged: requestPaint()
+
+      onPaint: {
+        var ctx = getContext("2d")
+        if (!ctx) return
+        ctx.reset()
+        var e = earR
+        var grad = ctx.createLinearGradient(0, 0, 0, e)
+        grad.addColorStop(0, String(topColor))
+        grad.addColorStop(1, String(bottomColor))
+        ctx.fillStyle = grad
+        ctx.beginPath()
+        ctx.moveTo(0, 0)
+        ctx.lineTo(width, 0)
+        ctx.lineTo(width, e)
+        ctx.lineTo(e, e)
+        ctx.arc(0, e, e, 0, -Math.PI / 2, true)
+        ctx.closePath()
+        ctx.fill()
+
+        ctx.strokeStyle = String(rimColor)
+        ctx.lineWidth = 1
+        ctx.beginPath()
+        ctx.arc(0.5, e, e, 0, -Math.PI / 2, true)
+        ctx.stroke()
+      }
+    }
+
+    Canvas {
+      id: rightEar
+      visible: win.settings.notch && body.width > stage_.ear * 2
+      x: body.x + body.width - 2
+      y: 0
+      width: stage_.ear + 2
+      height: stage_.ear + 1
+      opacity: body.opacity
+      renderTarget: Canvas.Image
+
+      readonly property real earR: stage_.ear
+      readonly property color topColor: win.look.bodyTop
+      readonly property color bottomColor: win.look.bodyAt(Math.min(0.28, stage_.ear / Math.max(1, win.look.s(win.stage.target.h))))
+      readonly property color rimColor: win.look.rim
+      readonly property real dpr: win.look.devicePixelRatio
+
+      onEarRChanged: requestPaint()
+      onTopColorChanged: requestPaint()
+      onBottomColorChanged: requestPaint()
+      onRimColorChanged: requestPaint()
+      onDprChanged: requestPaint()
+
+      onPaint: {
+        var ctx = getContext("2d")
+        if (!ctx) return
+        ctx.reset()
+        var e = earR
+        var grad = ctx.createLinearGradient(0, 0, 0, e)
+        grad.addColorStop(0, String(topColor))
+        grad.addColorStop(1, String(bottomColor))
+        ctx.fillStyle = grad
+        ctx.beginPath()
+        ctx.moveTo(0, 0)
+        ctx.lineTo(width, 0)
+        ctx.arc(width, e, e, -Math.PI / 2, Math.PI, true)
+        ctx.lineTo(0, e)
+        ctx.closePath()
+        ctx.fill()
+
+        ctx.strokeStyle = String(rimColor)
+        ctx.lineWidth = 1
+        ctx.beginPath()
+        ctx.arc(width - 0.5, e, e, -Math.PI / 2, Math.PI, true)
+        ctx.stroke()
+      }
     }
 
     // The island itself: a plain rectangle that clips by scissor (an
