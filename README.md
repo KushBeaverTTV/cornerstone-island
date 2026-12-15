@@ -7,37 +7,48 @@ short messages and live activities from your own scripts.
 
 ## Screenshots
 
-<img src="assets/screenshots/media.png" alt="The island collapsed, with music playing" width="436">
-
-Collapsed, music playing
-
-<img src="assets/screenshots/expanded.png" alt="The island expanded into a music player" width="464">
-
-Expanded player
-
-<img src="assets/screenshots/split.png" alt="A screen recording row above the music row" width="464">
-
-Recording and music, one above the other
-
-<img src="assets/screenshots/notification-actions.png" alt="A notification with Reply and Mark as Read buttons" width="540">
-
-A notification with actions
-
-<img src="assets/screenshots/toast.png" alt="A toast saying a build finished" width="466">
-
-A toast
-
-<img src="assets/screenshots/charging.png" alt="The island showing Charging at 80%" width="408">
-
-Charging
-
-<img src="assets/screenshots/idle-expanded.png" alt="The expanded island with the clock and timer buttons" width="484">
-
-Clock and timers
-
-<img src="assets/screenshots/track.png" alt="The compact island showing a new song" width="466">
-
-Track change: the compact pill with the new song
+<table>
+  <tr>
+    <td valign="top">
+      <img src="assets/screenshots/media.png" alt="The island collapsed, with music playing" width="380"><br>
+      Collapsed, music playing
+    </td>
+    <td valign="top">
+      <img src="assets/screenshots/expanded.png" alt="The island expanded into a music player" width="380"><br>
+      Expanded player
+    </td>
+  </tr>
+  <tr>
+    <td valign="top">
+      <img src="assets/screenshots/split.png" alt="A screen recording row above the music row" width="380"><br>
+      Recording and music, one above the other
+    </td>
+    <td valign="top">
+      <img src="assets/screenshots/notification-actions.png" alt="A notification with Reply and Mark as Read buttons" width="380"><br>
+      A notification with actions
+    </td>
+  </tr>
+  <tr>
+    <td valign="top">
+      <img src="assets/screenshots/toast.png" alt="A toast saying a build finished" width="380"><br>
+      A toast
+    </td>
+    <td valign="top">
+      <img src="assets/screenshots/charging.png" alt="The island showing Charging at 80%" width="380"><br>
+      Charging
+    </td>
+  </tr>
+  <tr>
+    <td valign="top">
+      <img src="assets/screenshots/idle-expanded.png" alt="The expanded island with the clock and timer buttons" width="380"><br>
+      Clock and timers
+    </td>
+    <td valign="top">
+      <img src="assets/screenshots/track.png" alt="The compact island showing a new song" width="380"><br>
+      Track change: the compact pill with the new song
+    </td>
+  </tr>
+</table>
 
 These pictures use the island's built-in demo mode (`omarchy-shell dynamic-island demo <kind>`), so the song, the notification and the toast text are made up. The look and the layouts are the real thing.
 
