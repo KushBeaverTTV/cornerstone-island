@@ -1,0 +1,32 @@
+name: mac
+on:
+  push:
+    branches: ['devin/*-mac-island']
+    paths: ['mac/**', '.github/workflows/mac.yml']
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: macos-15
+    defaults:
+      run:
+        shell: bash
+        working-directory: mac
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tests
+        run: |
+          set -o pipefail
+          swift test 2>&1 | grep -E "error|Executed|failed" | sort -u | tail -80
+      - name: Build the app
+        run: |
+          set -o pipefail
+          ./build.sh 2>&1 | grep -E "error|Build|dmg" | sort -u | tail -80
+      - name: Screenshots
+        run: ./shots.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mac
+          path: |
+            mac/dist/*.dmg
+            mac/dist/shots

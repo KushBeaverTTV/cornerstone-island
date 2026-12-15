@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleName</key><string>Cornerstone Island</string>
+    <key>CFBundleDisplayName</key><string>Cornerstone Island</string>
+    <key>CFBundleIdentifier</key><string>com.cornerstone.island</string>
+    <key>CFBundleExecutable</key><string>CornerstoneIsland</string>
+    <key>CFBundleIconFile</key><string>AppIcon</string>
+    <key>CFBundlePackageType</key><string>APPL</string>
+    <key>CFBundleShortVersionString</key><string>1.0.0</string>
+    <key>CFBundleVersion</key><string>1</string>
+    <key>LSMinimumSystemVersion</key><string>14.0</string>
+    <key>LSUIElement</key><true/>
+    <key>LSApplicationCategoryType</key><string>public.app-category.utilities</string>
+    <key>NSHighResolutionCapable</key><true/>
+    <key>NSMicrophoneUsageDescription</key><string>Cornerstone Island listens when you talk to Jarvis.</string>
+    <key>NSSpeechRecognitionUsageDescription</key><string>Cornerstone Island turns what you say to Jarvis into text.</string>
+    <key>NSCalendarsFullAccessUsageDescription</key><string>Cornerstone Island shows your next meeting. It only reads your calendar.</string>
+    <key>NSAppleEventsUsageDescription</key><string>Cornerstone Island shows what Music or Spotify is playing and controls playback.</string>
+    <key>NSBluetoothAlwaysUsageDescription</key><string>Cornerstone Island shows when a Bluetooth device connects or disconnects.</string>
+</dict>
+</plist>
