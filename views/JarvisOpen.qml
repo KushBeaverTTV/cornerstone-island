@@ -8,7 +8,8 @@ import "../lib/JarvisHistory.js" as JarvisHistory
 // and 1-click PC Master card in the Dynamic Island. Features rich selectable
 // markdown replies, live PC vitals, PC Control Deck, prompt queueing, inline
 // destructive-action confirmation, screenshot/clipboard attach, Wide/Compact
-// resizing, Speed Mode selector, and one-click agy terminal handoff.
+// resizing, Speed Mode selector, and an optional one-click terminal handoff
+// (only shown when the island's "handoff" setting names a command).
 Item {
   id: view
 
@@ -52,7 +53,7 @@ Item {
     if (clipBtn.hovered) return "Attach clipboard (image, PDF, audio, video, file, or text)"
     if (sendBtn.hovered) return (jarvis.thinking || jarvis.transcribing) ? "Queue follow-up (Enter · Ctrl+Enter to interrupt)" : "Send message (Enter · Shift+Enter newline)"
     if (talkBtn.hovered) return jarvis.listening ? "Stop listening & send voice" : (jarvis.busy ? "Stop active task & clear queue" : "Start voice prompt (Super+Alt+J)")
-    if (agyBtn.hovered) return "Continue this conversation in full agy terminal"
+    if (agyBtn.hovered) return "Continue this conversation in your terminal agent"
     if (copyAllBtn.hovered) return "Copy full conversation transcript"
     if (newBtn.hovered) return "Archive thread & start new chat (Ctrl+N)"
     return dynamicTip
@@ -2168,10 +2169,12 @@ Item {
 
       Chip {
         id: agyBtn
+        // Only when the island's "handoff" setting names a command.
+        visible: view.jarvis.handoff !== ""
         look: view.look
         tone: view.look.fg
         textSize: 11
-        text: Glyphs.OPEN_LINK + "  Open in agy"
+        text: Glyphs.OPEN_LINK + "  Open in terminal"
         onClicked: view.jarvis.popOut()
       }
     }

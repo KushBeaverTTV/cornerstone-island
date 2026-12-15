@@ -60,6 +60,13 @@ Item {
   }
   readonly property string holidays: String(raw("holidays"))
 
+  // The "Open in terminal" button on Jarvis's card runs this command (your own agent's
+  // command, with any flags it needs). Empty means no button.
+  // The value is run by the shell, so put only a command you trust here.
+  readonly property string handoff: String(raw("handoff") || "").trim()
+  // The folder that button starts in. Empty means your home folder.
+  readonly property string handoffDir: String(raw("handoffDir") || "").trim()
+
   // ---- what to show
   readonly property bool wantsNotifications: isOn("notifications")
   readonly property bool wantsOsd: isOn("osd")

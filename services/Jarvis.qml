@@ -6,7 +6,9 @@ import "../lib/Glyphs.js" as Glyphs
 import "../lib/JarvisHistory.js" as JarvisHistory
 
 // Cornerstone Jarvis: hands-free voice, instant PC control & quick-ask bridge
-// to the default agent (agy). Watches ~/.local/state/cornerstone-jarvis/state.json
+// to the default agent. This part is optional: it needs the cornerstone-jarvis
+// service (from Cornerstone Desktop), and without it the orb stays hidden and
+// the card says how to start it. Watches ~/.local/state/cornerstone-jarvis/state.json
 // updated atomically by cornerstone-jarvis.service and dispatches commands via
 // the cornerstone-jarvis CLI.
 Item {
@@ -214,19 +216,26 @@ Item {
     if (transcript) copyText(transcript)
   }
 
+  // The command from the island's "handoff" setting; empty when none is set.
+  readonly property string handoff: island && island.settings ? island.settings.handoff : ""
+
+  // Continue the conversation in a terminal, with the command from "handoff".
+  // Does nothing when no handoff command is set (the card then shows no button).
   function popOut() {
-    var work = Quickshell.env("HOME") + "/Work"
+    var agent = handoff
+    if (agent === "") return
+    var work = (island && island.settings && island.settings.handoffDir) || Quickshell.env("HOME")
     var cid = String(conversationId || "").trim()
     if (cid !== "" && /^[a-zA-Z0-9_-]+$/.test(cid)) {
       Quickshell.execDetached([
         "omarchy-launch-tui", "--app-id=org.omarchy.agy", "sh", "-c",
-        'cd "$1" 2>/dev/null || true; exec agy --dangerously-skip-permissions --resume "$2"',
+        'cd "$1" 2>/dev/null || true; exec ' + agent + ' --resume "$2"',
         "sh", work, cid
       ])
     } else {
       Quickshell.execDetached([
         "omarchy-launch-tui", "--app-id=org.omarchy.agy", "sh", "-c",
-        'cd "$1" 2>/dev/null || true; exec agy --dangerously-skip-permissions',
+        'cd "$1" 2>/dev/null || true; exec ' + agent,
         "sh", work
       ])
     }
