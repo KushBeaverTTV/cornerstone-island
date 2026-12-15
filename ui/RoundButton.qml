@@ -12,6 +12,7 @@ Item {
   property bool available: true
   // A faint disc behind it even at rest (the ✕ on a notification).
   property bool backed: false
+  readonly property alias hovered: mouse.containsMouse
 
   signal clicked()
 

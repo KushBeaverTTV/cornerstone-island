@@ -81,13 +81,40 @@ Item {
     function jarvisAsk(prompt: string): string { commands.island.jarvis.ask(prompt); commands.stage.openJarvis(false); return "ok" }
     function jarvisStop(): string { commands.island.jarvis.stop(); return "ok" }
     function jarvisReset(): string { commands.island.jarvis.reset(); return "ok" }
+    function jarvisLoad(threadId: string): string { commands.island.jarvis.loadThread(threadId); commands.stage.openJarvis(false); return "ok" }
+    function jarvisDeleteThread(threadId: string): string { commands.island.jarvis.deleteThread(threadId); return "ok" }
     function jarvisWake(mode: string): string { commands.island.jarvis.setWake(mode || "toggle"); return "ok" }
     function jarvisTts(mode: string): string { commands.island.jarvis.setTts(mode || "toggle"); return "ok" }
+    function jarvisMode(mode: string): string { commands.island.jarvis.setMode(mode || "cycle"); return "ok" }
+    function jarvisQuick(action: string): string { commands.island.jarvis.runQuick(action); return "ok" }
+    function jarvisWide(mode: string): string {
+      var m = String(mode || "toggle").toLowerCase()
+      commands.stage.jarvisWide = m === "toggle" ? !commands.stage.jarvisWide : (m === "on")
+      return commands.stage.jarvisWide ? "on" : "off"
+    }
+    function jarvisConfirm(): string { commands.island.jarvis.confirmAction(); return "ok" }
+    function jarvisDeny(): string { commands.island.jarvis.denyAction(); return "ok" }
+    function jarvisReplay(): string { commands.island.jarvis.replay(); return "ok" }
 
-    // Bring the app that is playing to the front.
+    // Bring the app that is playing to the front, or control universal MPRIS playback.
     function showPlayer(): string {
       if (!commands.island.media.canShow) return "none"
       commands.island.media.showWindow()
+      return "ok"
+    }
+    function mediaToggle(): string {
+      if (!commands.island.media.present) return "none"
+      commands.island.media.toggle()
+      return "ok"
+    }
+    function mediaNext(): string {
+      if (!commands.island.media.present) return "none"
+      commands.island.media.next()
+      return "ok"
+    }
+    function mediaPrev(): string {
+      if (!commands.island.media.present) return "none"
+      commands.island.media.previous()
       return "ok"
     }
 

@@ -13,6 +13,7 @@ Rectangle {
   property real textSize: 12
   // Stretch to a set width (action rows); otherwise fit the label.
   property real fixedWidth: 0
+  readonly property alias hovered: mouse.containsMouse
 
   signal clicked()
 
