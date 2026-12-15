@@ -23,6 +23,8 @@ Item {
   // because the window takes the keyboard only while a text field is active.
   property bool calendarAdding: false
   property bool jarvisTyping: false
+  property bool jarvisPinned: false
+  property bool jarvisWide: false
   property bool hovered: false
   // True while the user is actively dragging a slider inside the island, so
   // drifting slightly outside the pill mid-drag does not collapse it.
@@ -30,6 +32,8 @@ Item {
 
   readonly property bool typing: (calendarAdding && view === "calendar-expanded")
     || (jarvisTyping && view === "jarvis-expanded")
+  readonly property bool jarvisKeepOpen: open && panel === "jarvis"
+    && (jarvisPinned || island.jarvis.busy || island.jarvis.hasPendingAction)
 
   // ---- what is live, by rank
   readonly property var live: Layout.rankLive({
@@ -66,7 +70,11 @@ Item {
   readonly property bool showBubble: secondary !== "" && !open && island.hud.current === null
 
   // ---- size
-  readonly property var counts: ({ inbox: island.notices.inbox.length, outputs: island.sound.outputs.length })
+  readonly property var counts: ({
+    inbox: island.notices.inbox.length,
+    outputs: island.sound.outputs.length,
+    jarvisWide: jarvisWide
+  })
 
   function shapeOf(name) {
     return Layout.shape(name, counts, settings.cutout)
@@ -106,6 +114,7 @@ Item {
     about = ""
     calendarAdding = false
     jarvisTyping = false
+    jarvisPinned = false
     leaveTimer.stop()
   }
 
@@ -120,8 +129,10 @@ Item {
   }
 
   function openJarvis(startTyping, autoCloseMs) {
-    jarvisTyping = startTyping === true
-    openPanel("jarvis", autoCloseMs || 14000)
+    island.jarvis.refresh()
+    if (startTyping === true) jarvisTyping = true
+    else if (!(open && panel === "jarvis")) jarvisTyping = false
+    openPanel("jarvis", autoCloseMs || 18000)
   }
 
   // The list of waiting notifications (bell click, or Omarchy's
@@ -164,18 +175,28 @@ Item {
   }
 
   // Leaving an opened island closes it, the way a notch shelf does, unless
-  // the calendar field has the keyboard or a slider is being dragged.
+  // a text field has the keyboard, a slider is being dragged, or Jarvis Mini
+  // is pinned / actively running.
   Timer {
     id: leaveTimer
     interval: 500
-    onTriggered: if (!stage.hovered && !stage.typing && !stage.interacting) stage.collapse()
+    onTriggered: if (!stage.hovered && !stage.typing && !stage.interacting && !stage.jarvisKeepOpen) stage.collapse()
   }
 
   onInteractingChanged: {
     if (interacting) {
       leaveTimer.stop()
-    } else if (open && !hovered && !typing) {
-      leaveTimer.interval = 500
+    } else if (open && !hovered && !typing && !jarvisKeepOpen) {
+      leaveTimer.interval = panel === "jarvis" ? 1400 : 500
+      leaveTimer.restart()
+    }
+  }
+
+  onJarvisKeepOpenChanged: {
+    if (jarvisKeepOpen) {
+      leaveTimer.stop()
+    } else if (open && panel === "jarvis" && !hovered && !typing) {
+      leaveTimer.interval = 3500
       leaveTimer.restart()
     }
   }
@@ -193,8 +214,8 @@ Item {
       return
     }
     hoverOpenTimer.stop()
-    if (open) {
-      leaveTimer.interval = 500
+    if (open && !jarvisKeepOpen) {
+      leaveTimer.interval = panel === "jarvis" ? 1400 : 500
       leaveTimer.restart()
     }
   }

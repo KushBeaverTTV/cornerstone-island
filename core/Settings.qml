@@ -73,6 +73,7 @@ Item {
   readonly property bool showCamera: isOn("camera")
   readonly property bool showCalendar: isOn("calendar")
   readonly property bool showBluetooth: isOn("bluetooth")
+  readonly property bool showJarvis: isOn("jarvis")
   readonly property bool timerSound: isOn("timerSound")
 
   // Merge `changes` into the entry and hand it to the shell, which owns

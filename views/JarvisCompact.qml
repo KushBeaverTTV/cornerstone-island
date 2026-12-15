@@ -19,7 +19,7 @@ Compact {
     look: view.look
     mono: true
     size: 15
-    text: view.jarvis.listening ? Glyphs.MIC : (view.jarvis.speaking ? Glyphs.SPEAKER : Glyphs.SPARKLE)
+    text: view.jarvis.speaking ? Glyphs.SPEAKER : Glyphs.SPARKLE
     color: view.tone
   }
 
@@ -28,11 +28,11 @@ Compact {
     size: 12
     weight: Font.DemiBold
     text: {
-      if (view.jarvis.listening) return "Listening"
-      if (view.jarvis.transcribing) return "Transcribing…"
-      if (view.jarvis.speaking) return "Jarvis speaking"
-      if (view.jarvis.statusLine !== "") return view.jarvis.statusLine
-      return "Jarvis thinking…"
+      if (view.jarvis.listening) return "Jarvis · listening"
+      if (view.jarvis.transcribing) return "Jarvis · transcribing…"
+      if (view.jarvis.speaking) return "Jarvis · speaking"
+      if (view.jarvis.statusLine !== "") return "Jarvis · " + view.jarvis.statusLine
+      return "Jarvis · thinking…"
     }
     color: view.look.fg
   }

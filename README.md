@@ -22,6 +22,13 @@ Cornerstone parts:
   opened island stops listening), "Transcribing", then "Typed N words",
   "Nothing heard" or "Dictation failed". Cornerstone's own recorder never
   shows as a generic microphone.
+- Cornerstone Jarvis Mini: an optional `✦` sparkle orb docked beside the
+  island (shown automatically when `cornerstone-jarvis` is active; toggleable
+  via `"jarvis": true|false`). Left-click opens the scrollable multi-turn
+  Jarvis Mini chat card with persistent thread history, recent-chats switcher,
+  pin-open mode, per-message and full-chat copy, live listening bars, and
+  one-click handoff to `agy`. Right-click starts/stops quick voice capture;
+  middle-click toggles hands-free `"Hey Jarvis"` wake word.
 - Cover art at the best size the music service offers, and posters for
   browser video that sends no artwork (looked up by title on TVmaze and
   iTunes).
@@ -37,6 +44,11 @@ omarchy-shell dynamic-island stopwatch start|pause|toggle|reset
 omarchy-shell dynamic-island calendar
 omarchy-shell dynamic-island expand|collapse|toggle
 omarchy-shell dynamic-island showPlayer       # bring the app that is playing to the front
+omarchy-shell dynamic-island jarvisOpen       # open Jarvis Mini chat card
+omarchy-shell dynamic-island jarvisType       # open Jarvis Mini with keyboard focus in input
+omarchy-shell dynamic-island jarvisListen     # start/stop voice capture
+omarchy-shell dynamic-island jarvisAsk "hi"   # send a prompt and open Jarvis Mini
+omarchy-shell dynamic-island jarvisLoad <id>  # switch to a saved Jarvis thread
 omarchy-shell dynamic-island reserveSpace on|off|toggle
 omarchy-shell dynamic-island state
 omarchy-shell dynamic-island demo <kind>     # every state on demand; "demo off" ends it
@@ -58,7 +70,7 @@ clock, lens, none), `scale`, `topMargin`, `reserveSpace`, `keybind`,
 `textFont`, `glow`, `calendars`, `calendarLeadMinutes`, `holidays`,
 `timerSound`, and on/off switches for `bluetooth`, `camera`, `calendar`,
 `notifications`, `inbox`, `osd`, `volume`, `brightness`, `charging`,
-`trackChange`, `recording` and `mic`.
+`trackChange`, `recording`, `mic` and `jarvis`.
 
 Calendars added from the calendar view are kept in
 `~/.config/omarchy/dynamic-island/calendars.json`.

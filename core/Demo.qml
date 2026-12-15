@@ -36,6 +36,7 @@ Item {
     if (p.recording) island.recorder.elapsed = 42
     island.privacy.standMic = p.mic
     island.privacy.standCamera = p.camera
+    island.jarvis.stand = p.jarvis
   }
 
   function level(kind) {
@@ -128,6 +129,34 @@ Item {
     } else if (k === "calendar-view") {
       island.calendar.demo()
       stage.openCalendar()
+    } else if (k === "jarvis" || k === "jarvis-listening" || k === "jarvis-thinking") {
+      var nowSec = Math.floor(Date.now() / 1000)
+      var phase = k === "jarvis-listening" ? "listening" : (k === "jarvis-thinking" ? "thinking" : "reply")
+      pretend({
+        jarvis: {
+          phase: phase,
+          wakeEnabled: true,
+          wakeGated: false,
+          ttsEnabled: true,
+          threadId: "demo-1",
+          conversationId: "demo-conv",
+          startedAt: nowSec - 4,
+          level: phase === "listening" ? 0.58 : 0,
+          statusLine: phase === "thinking" ? "Checking files…" : "",
+          streamingReply: phase === "thinking" ? "Checking the island config and active threads…" : "",
+          history: [
+            { id: "d1", role: "user", text: "What's the status of the build?", ts: nowSec - 95 },
+            { id: "d2", role: "assistant", text: "All 42 unit tests passed and the release build is green.", ts: nowSec - 88 },
+            { id: "d3", role: "user", text: "Nice, shorten the clip buffer to 15 seconds.", ts: nowSec - 30 },
+            { id: "d4", role: "assistant", text: "Updated the replay buffer to 15 seconds and restarted the capture service.", ts: nowSec - 22 }
+          ],
+          threads: [
+            { id: "demo-1", title: "What's the status of the build?", updatedAt: nowSec - 22, turnCount: 2, messageCount: 4 },
+            { id: "demo-0", title: "Summarize today's standup notes", updatedAt: nowSec - 3600, turnCount: 3, messageCount: 6 }
+          ]
+        }
+      })
+      stage.openJarvis(false, 25000)
     } else {
       return "unknown demo: " + k
     }

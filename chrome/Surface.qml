@@ -3,6 +3,7 @@ import QtQuick.Effects
 import Quickshell
 import Quickshell.Wayland
 import Quickshell.Hyprland
+import "../lib/Glyphs.js" as Glyphs
 
 // The island's window: a click-through layer-shell strip across the top of
 // one monitor, holding the island's body, its status light, its views, the
@@ -31,26 +32,24 @@ PanelWindow {
   visible: guard.ready
   color: "transparent"
   anchors { top: true; left: true; right: true }
-  // Tall enough for the biggest view (a full inbox or list of outputs).
-  implicitHeight: look.s(360) + topMargin
+  // Tall enough for the biggest view (Jarvis Command Center, full inbox, or outputs).
+  implicitHeight: look.s(580) + topMargin
 
   readonly property int topMargin: settings.notch ? 0 : look.s(settings.topMargin)
 
   WlrLayershell.namespace: "dynamic-island"
   WlrLayershell.layer: settings.overlayLayer ? WlrLayer.Overlay : WlrLayer.Top
-  // The keyboard only while the calendar's link field is up (typing and
-  // Ctrl+V go straight in; Esc gives it back). Otherwise the island never
-  // takes focus from the app in front.
+  // The keyboard only while the calendar's link field or Jarvis's composer is up.
+  // Otherwise the island never takes focus from the app in front.
   WlrLayershell.keyboardFocus: stage.typing ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
   exclusionMode: settings.reserveSpace ? ExclusionMode.Normal : ExclusionMode.Ignore
   exclusiveZone: settings.reserveSpace ? look.s(32) + topMargin : 0
 
   Shortcut {
     sequence: "Escape"
-    enabled: win.stage.typing
+    enabled: win.stage.calendarAdding && win.stage.view === "calendar-expanded"
     onActivated: {
       win.stage.calendarAdding = false
-      win.stage.jarvisTyping = false
     }
   }
 
@@ -371,7 +370,7 @@ PanelWindow {
       color: "transparent"
       clip: true
       opacity: width < 4 ? 0 : 1
-      scale: press.pressed ? 0.97 : 1
+      scale: press.pressed && win.stage.view !== "jarvis-expanded" ? 0.97 : 1
       transformOrigin: Item.Top
 
       Behavior on scale { NumberAnimation { duration: win.look.ms(120); easing.type: Easing.OutCubic } }
@@ -385,9 +384,12 @@ PanelWindow {
         id: press
         anchors.fill: parent
         acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
-        cursorShape: Qt.PointingHandCursor
+        cursorShape: win.stage.view === "jarvis-expanded" ? Qt.ArrowCursor : Qt.PointingHandCursor
         onClicked: function(mouse) { win.stage.clicked(mouse.button) }
-        onWheel: function(wheel) { win.island.sound.nudge(wheel.angleDelta.y) }
+        onWheel: function(wheel) {
+          if (!win.stage.open || win.stage.view === "media-expanded")
+            win.island.sound.nudge(wheel.angleDelta.y)
+        }
       }
 
       // Along the lip, clear of the rounded corners.
@@ -454,19 +456,24 @@ PanelWindow {
       }
     }
 
-    // Always-on Cornerstone Jarvis voice/agent orb docked beside the island.
-    // Left-click: talk to Jarvis (or stop & send). Right-click: silent quick-type card.
+    // Always-on Cornerstone Jarvis orb (✦) docked beside the island — visually
+    // distinct from dictation's microphone icon.
+    // Left-click: open Jarvis Mini card. Right-click: quick voice talk (or stop & send).
     // Middle-click: toggle hands-free "Hey Jarvis" wake word.
     Rectangle {
       id: jarvisOrb
 
       readonly property var jarvis: win.island.jarvis
       readonly property real d: win.look.s(32)
-      readonly property bool shown: !win.stage.open && win.stage.view !== "hidden"
+      readonly property bool shown: win.settings.showJarvis
+        && (jarvis.daemonAvailable || jarvis.busy || jarvis.demoActive)
+        && !win.stage.open
+        && win.stage.view !== "hidden"
       readonly property color orbTone: jarvis.listening ? win.look.urgent
         : (jarvis.speaking ? win.look.green
         : (jarvis.busy ? win.look.accent
-        : (jarvis.wakeEnabled ? (jarvis.wakeGated ? win.look.orange : win.look.accent) : win.look.fgDim)))
+        : (jarvis.hasPendingAction ? win.look.orange
+        : (jarvis.wakeEnabled ? ((jarvis.wakeGated || !jarvis.wakeReady) ? win.look.orange : win.look.accent) : win.look.fgDim))))
 
       width: d
       height: d
@@ -490,14 +497,22 @@ PanelWindow {
       Behavior on scale { NumberAnimation { duration: win.look.ms(140); easing.type: Easing.OutCubic } }
 
       Text {
+        id: orbGlyph
         anchors.centerIn: parent
         textFormat: Text.PlainText
-        text: jarvisOrb.jarvis.speaking ? "\u{f04c3}"
-          : (jarvisOrb.jarvis.thinking || jarvisOrb.jarvis.transcribing ? "✦" : "\u{f036c}")
+        text: jarvisOrb.jarvis.speaking ? Glyphs.SPEAKER : Glyphs.SPARKLE
         font.family: win.look.mono
-        font.pixelSize: win.look.f(14)
+        font.pixelSize: win.look.f(jarvisOrb.jarvis.speaking ? 13 : 15)
         color: jarvisOrb.orbTone
         renderType: Text.NativeRendering
+
+        SequentialAnimation on opacity {
+          running: jarvisOrb.jarvis.busy && jarvisOrb.visible && !win.look.still
+          loops: Animation.Infinite
+          NumberAnimation { to: 0.45; duration: 750; easing.type: Easing.InOutSine }
+          NumberAnimation { to: 1.0; duration: 750; easing.type: Easing.InOutSine }
+          onRunningChanged: if (!running) orbGlyph.opacity = 1.0
+        }
       }
 
       // Subtle wake-word / active-thread status dot on the top-right rim
@@ -510,8 +525,11 @@ PanelWindow {
         anchors.top: parent.top
         anchors.margins: win.look.s(3)
         color: jarvisOrb.jarvis.listening ? win.look.urgent
+          : (jarvisOrb.jarvis.hasPendingAction ? win.look.orange
           : (jarvisOrb.jarvis.busy ? win.look.accent
-          : (jarvisOrb.jarvis.wakeEnabled ? (jarvisOrb.jarvis.wakeGated ? win.look.orange : win.look.green) : win.look.accent))
+          : (jarvisOrb.jarvis.wakeEnabled
+            ? ((jarvisOrb.jarvis.wakeGated || !jarvisOrb.jarvis.wakeReady) ? win.look.orange : win.look.green)
+            : win.look.accent)))
       }
 
       MouseArea {
@@ -521,7 +539,7 @@ PanelWindow {
         acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
         cursorShape: Qt.PointingHandCursor
         onClicked: function(mouse) {
-          if (mouse.button === Qt.RightButton) win.stage.openJarvis(true)
+          if (mouse.button === Qt.RightButton) win.island.jarvis.listen()
           else if (mouse.button === Qt.MiddleButton) win.island.jarvis.toggleWake()
           else win.island.jarvis.orbClick()
         }

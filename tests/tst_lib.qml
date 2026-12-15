@@ -8,6 +8,7 @@ import "../lib/Config.js" as Config
 import "../lib/Notices.js" as Notices
 import "../lib/Glyphs.js" as Glyphs
 import "../lib/Scripts.js" as Scripts
+import "../lib/JarvisHistory.js" as JarvisHistory
 
 TestCase {
   name: "Lib"
@@ -351,5 +352,98 @@ TestCase {
     compare(argv.slice(4), ["org.mpris.MediaPlayer2.brave.instance8261", "Prime Video: Hunting Season", "", "Brave"])
     verify(argv[2].indexOf("Hunting") === -1)
     compare(Scripts.showPlayerWindow("org.mpris.MediaPlayer2.spotify", "a", "spotify", "Spotify")[4], "org.mpris.MediaPlayer2.spotify")
+  }
+
+  // --------------------------------------------------------- JarvisHistory
+  function test_jarvis_history_normalization_and_timeline() {
+    // Full multi-turn history is preserved and bounded.
+    var h = JarvisHistory.normalizeHistory({
+      history: [
+        { id: "m1", role: "user", text: "  first question  ", ts: 1700000000 },
+        { id: "m2", role: "assistant", text: "first answer", ts: 1700000005 },
+        { id: "bad", role: "system", text: "ignored", ts: 1 },
+        { id: "empty", role: "user", text: "   ", ts: 2 }
+      ]
+    })
+    compare(h.length, 2)
+    compare(h[0].role, "user")
+    compare(h[0].text, "first question")
+    compare(h[1].role, "assistant")
+    compare(JarvisHistory.deriveTurnCount(h, 99), 1)
+    compare(JarvisHistory.lastUserPrompt(h), "first question")
+    compare(JarvisHistory.formatTranscript(h), "You:\nfirst question\n\nJarvis:\nfirst answer")
+
+    // Empty explicit history array never falls back to stale prompt/reply fields.
+    compare(JarvisHistory.normalizeHistory({ history: [], prompt: "stale", reply: "stale" }).length, 0)
+
+    // Signature stays identical for unchanged history and changes on append.
+    var sig1 = JarvisHistory.historySignature(h)
+    var h2 = h.concat([{ id: "m3", role: "user", text: "second", ts: 1700000010 }])
+    compare(sig1, JarvisHistory.historySignature(h.slice()))
+    verify(sig1 !== JarvisHistory.historySignature(h2))
+
+    // Legacy fallback omits stale reply while thinking on a new prompt.
+    var legacyThinking = JarvisHistory.normalizeHistory({
+      phase: "thinking",
+      prompt: "new question",
+      reply: "old answer",
+      startedAt: 1700000010,
+      updatedAt: 1700000011
+    })
+    compare(legacyThinking.length, 1)
+    compare(legacyThinking[0].role, "user")
+    compare(legacyThinking[0].text, "new question")
+
+    // Saved threads are validated, deduplicated, and bounded.
+    var threads = JarvisHistory.normalizeThreads({
+      threads: [
+        { id: "t1", title: "  Build status  ", updatedAt: 1700000010, turnCount: 2, messageCount: 4 },
+        { id: "t1", title: "Duplicate", updatedAt: 1700000020, turnCount: 1, messageCount: 2 },
+        { id: "", title: "Missing id", updatedAt: 1700000030 }
+      ]
+    })
+    compare(threads.length, 1)
+    compare(threads[0].title, "Build status")
+    compare(threads[0].turnCount, 2)
+    verify(JarvisHistory.threadsSignature(threads) !== "")
+
+    // Timeline appends live streaming bubble while thinking and avoids duplicate error cards.
+    var live = JarvisHistory.buildTimeline(h, "thinking", "working...", "Checking files…", "")
+    compare(live.length, 3)
+    compare(live[2].streaming, true)
+    compare(live[2].text, "working...")
+    compare(live[2].status, "Checking files…")
+
+    var errLine = JarvisHistory.buildTimeline(h, "error", "", "", "Connection failed")
+    compare(errLine.length, 3)
+    compare(errLine[2].role, "error")
+    compare(errLine[2].text, "Connection failed")
+    // Already-recorded error at tail is not duplicated.
+    var dedupErr = JarvisHistory.buildTimeline(errLine, "error", "", "", "Connection failed")
+    compare(dedupErr.length, 3)
+
+    // Markup-shaped error text is stripped cleanly before reaching HUD toasts.
+    compare(Format.clip(Format.plain('<img src="https://evil.invalid/x">Boom'), 40), "Boom")
+
+    // Jarvis Mini expanded shape fits comfortably within the 380px surface, and setting exists.
+    var shape = Layout.shape("jarvis-expanded", {}, { w: 0, h: 0, r: 0 })
+    verify(shape.w >= 480 && shape.h <= 360)
+    var wideShape = Layout.shape("jarvis-expanded", { jarvisWide: true }, { w: 0, h: 0, r: 0 })
+    verify(wideShape.w >= 640 && wideShape.h >= 500)
+    compare(Config.DEFAULTS.jarvis, true)
+
+    // Safe RichText markdown formatter escapes raw HTML and formats bold/code/links.
+    var safeHtml = JarvisHistory.formatRichText(
+      'Run `dsh` **now** or see [docs](https://example.com) and <img src="x" onerror="boom">',
+      "#7aa2f7",
+      "#9aa5ce"
+    )
+    verify(safeHtml.indexOf("<img") === -1)
+    verify(safeHtml.indexOf("&lt;img") !== -1)
+    verify(safeHtml.indexOf("<b>now</b>") !== -1)
+    verify(safeHtml.indexOf('href="https://example.com"') !== -1)
+    compare(JarvisHistory.userPromptHistory(h), ["first question"])
+    verify(JarvisHistory.filterSlashCommands("/gam").length >= 2)
+    compare(JarvisHistory.filterSlashCommands("hello").length, 0)
   }
 }
