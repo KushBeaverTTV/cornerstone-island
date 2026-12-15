@@ -5,7 +5,41 @@
 A Dynamic Island for the top of the Omarchy screen: a pill that shows music, timers, the next meeting, notifications,
 short messages and live activities from your own scripts.
 
-<!-- Screenshot pending: a live capture of the island in its music and notification states. Add it here once it exists. -->
+## Screenshots
+
+<img src="assets/screenshots/media.png" alt="The island collapsed, with music playing" width="436">
+
+Collapsed, music playing
+
+<img src="assets/screenshots/expanded.png" alt="The island expanded into a music player" width="464">
+
+Expanded player
+
+<img src="assets/screenshots/split.png" alt="A screen recording row above the music row" width="464">
+
+Recording and music, one above the other
+
+<img src="assets/screenshots/notification-actions.png" alt="A notification with Reply and Mark as Read buttons" width="540">
+
+A notification with actions
+
+<img src="assets/screenshots/toast.png" alt="A toast saying a build finished" width="466">
+
+A toast
+
+<img src="assets/screenshots/charging.png" alt="The island showing Charging at 80%" width="408">
+
+Charging
+
+<img src="assets/screenshots/idle-expanded.png" alt="The expanded island with the clock and timer buttons" width="484">
+
+Clock and timers
+
+<img src="assets/screenshots/track.png" alt="The compact island showing a new song" width="466">
+
+Track change: the compact pill with the new song
+
+These pictures use the island's built-in demo mode (`omarchy-shell dynamic-island demo <kind>`), so the song, the notification and the toast text are made up. The look and the layouts are the real thing.
 
 ## What it shows
 
